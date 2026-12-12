@@ -1,0 +1,13 @@
+{
+  "paperId": "s2-paper-123",
+  "externalIds": {"DOI": "10.5555/arie.2026.1"},
+  "title": "Retrieval augmented generation",
+  "authors": [{"name": "Ada Researcher"}],
+  "year": 2026,
+  "venue": "Journal of Research",
+  "abstract": "We study retrieval and generation.",
+  "citationCount": 7,
+  "openAccessPdf": {"url": "https://example.org/paper.pdf"},
+  "url": "https://www.semanticscholar.org/paper/s2-paper-123",
+  "references": [{"paperId": "s2-paper-456"}]
+}

@@ -41,14 +41,24 @@ class RetrievedChunk:
     rerank_score: float | None = None
 
 
-def _project_filter(project_id: UUID) -> models.Filter:
-    return models.Filter(
-        must=[
+def _project_filter(
+    project_id: UUID, document_id: UUID | None = None
+) -> models.Filter:
+    conditions = [
+        models.FieldCondition(
+            key="project_id",
+            match=models.MatchValue(value=str(project_id)),
+        )
+    ]
+    if document_id is not None:
+        conditions.append(
             models.FieldCondition(
-                key="project_id",
-                match=models.MatchValue(value=str(project_id)),
+                key="document_id",
+                match=models.MatchValue(value=str(document_id)),
             )
-        ]
+        )
+    return models.Filter(
+        must=conditions
     )
 
 
@@ -67,8 +77,15 @@ def reciprocal_rank_fusion(
 
 
 async def search_candidates(
-    project_id: UUID, query: str, mode: SearchMode
+    project_id: UUID,
+    query: str,
+    mode: SearchMode,
+    *,
+    document_id: UUID | None = None,
+    limit: int = SEARCH_LIMIT,
 ) -> list[RetrievedChunk]:
+    if limit <= 0:
+        raise ValueError("Search limit must be positive.")
     if not query.strip():
         return []
 
@@ -89,7 +106,7 @@ async def search_candidates(
         sparse_embedding_ms = (time.perf_counter() - sparse_started) * 1000
 
     client = await ensure_collection()
-    project_filter = _project_filter(project_id)
+    project_filter = _project_filter(project_id, document_id)
     query_started = time.perf_counter()
     if mode == "dense" or (
         sparse_vector is not None and len(sparse_vector.indices) == 0
@@ -99,7 +116,7 @@ async def search_candidates(
             query=dense_vector,
             using=DENSE_VECTOR_NAME,
             query_filter=project_filter,
-            limit=SEARCH_LIMIT,
+            limit=limit,
             with_payload=True,
         )
     else:
@@ -111,7 +128,7 @@ async def search_candidates(
                     query=dense_vector,
                     using=DENSE_VECTOR_NAME,
                     filter=project_filter,
-                    limit=SEARCH_LIMIT,
+                    limit=limit,
                 ),
                 models.Prefetch(
                     query=models.SparseVector(
@@ -120,11 +137,11 @@ async def search_candidates(
                     ),
                     using=SPARSE_VECTOR_NAME,
                     filter=project_filter,
-                    limit=SEARCH_LIMIT,
+                    limit=limit,
                 ),
             ],
             query=models.FusionQuery(fusion=models.Fusion.RRF),
-            limit=SEARCH_LIMIT,
+            limit=limit,
             with_payload=True,
         )
     qdrant_ms = (time.perf_counter() - query_started) * 1000
@@ -159,6 +176,7 @@ async def search_candidates(
             .where(
                 Chunk.id.in_(ids),
                 Chunk.project_id == project_id,
+                *([Chunk.document_id == document_id] if document_id else []),
                 Document.status == "ready",
             )
         )

@@ -33,14 +33,14 @@ async def _mark_failed(document_id: UUID, message: str) -> None:
         await session.commit()
 
 
-async def ingest_document(document_id: UUID) -> None:
+async def ingest_document(document_id: UUID) -> bool:
     async with document_lock(document_id):
         vector_ids: list[UUID] = []
         try:
             async with get_session_factory()() as session:
                 document = await session.get(Document, document_id)
                 if document is None:
-                    return
+                    return False
                 document.status = "processing"
                 document.error = None
                 filename = document.filename
@@ -92,6 +92,7 @@ async def ingest_document(document_id: UUID) -> None:
                 document.status = "ready"
                 document.error = None
                 await session.commit()
+            return True
         except Exception as error:
             logger.exception("Document ingestion failed for %s", document_id)
             failure_message = str(error).strip() or type(error).__name__
@@ -110,3 +111,4 @@ async def ingest_document(document_id: UUID) -> None:
                 await _mark_failed(document_id, failure_message)
             except Exception:
                 logger.exception("Could not mark document %s as failed", document_id)
+            return False

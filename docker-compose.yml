@@ -37,6 +37,9 @@ services:
       UPLOAD_DIR: /data/uploads
       HF_HOME: /data/hfcache
       RERANK_SCORE_THRESHOLD: ${RERANK_SCORE_THRESHOLD:-0.0}
+      OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
+      OPENALEX_MAILTO: ${OPENALEX_MAILTO:-}
+      SCHOLAR_RERANK_ENABLED: ${SCHOLAR_RERANK_ENABLED:-true}
       WATCHFILES_FORCE_POLLING: "true"
     ports:
       - "127.0.0.1:8000:8000"

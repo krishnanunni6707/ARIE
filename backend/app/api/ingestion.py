@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.db import get_session
 from app.models import Chunk, Document, Project
+from app.services.extract import extract_paper
 from app.services.ingestion import document_lock, document_source_path, ingest_document
 from app.services.parsing import validate_docx_archive, validate_pdf
 from app.services.vector_store import delete_vectors
@@ -116,6 +117,12 @@ def _remove_document_file(document_id: UUID) -> None:
         directory.rmdir()
 
 
+async def ingest_and_extract(document_id: UUID) -> None:
+    ingested = await ingest_document(document_id)
+    if ingested:
+        await extract_paper(document_id)
+
+
 @router.post("/projects", response_model=ProjectRead, status_code=201)
 async def create_project(
     request: ProjectCreate,
@@ -211,7 +218,7 @@ async def upload_document(
         await asyncio.to_thread(_remove_document_file, document_id)
         raise
 
-    background_tasks.add_task(ingest_document, document_id)
+    background_tasks.add_task(ingest_and_extract, document_id)
     return document
 
 

@@ -1,4 +1,5 @@
 import asyncio
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -79,6 +80,9 @@ def test_hybrid_search_filters_both_prefetches_and_db_results_by_project(
     monkeypatch.setattr(retrieval, "get_session_factory", lambda: factory)
     monkeypatch.setattr(retrieval, "ensure_collection", fake_collection)
     monkeypatch.setattr(
+        retrieval, "get_settings", lambda: SimpleNamespace(hf_home="cache")
+    )
+    monkeypatch.setattr(
         retrieval, "embed_query", lambda query, hf_home: [0.0] * 384
     )
     monkeypatch.setattr(
@@ -129,3 +133,51 @@ def test_dense_search_applies_project_filter_to_query(
 
     assert query_call["query_filter"].must[0].match.value == str(project_id)
     assert query_call["using"] == "dense"
+
+
+def test_document_search_limits_hybrid_fusion_and_filters_to_one_document(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project_id, document_id = uuid4(), uuid4()
+    query_call: dict[str, object] = {}
+
+    class FakeClient:
+        async def query_points(self, **kwargs):
+            query_call.update(kwargs)
+            return type("Response", (), {"points": []})()
+
+    async def fake_collection():
+        return FakeClient()
+
+    monkeypatch.setattr(retrieval, "ensure_collection", fake_collection)
+    monkeypatch.setattr(
+        retrieval, "get_settings", lambda: SimpleNamespace(hf_home="cache")
+    )
+    monkeypatch.setattr(
+        retrieval, "embed_query", lambda query, hf_home: [0.0] * 384
+    )
+    monkeypatch.setattr(
+        retrieval,
+        "embed_sparse_query",
+        lambda query, hf_home: type(
+            "Sparse", (), {"indices": [1], "values": [1.0]}
+        )(),
+    )
+
+    asyncio.run(
+        retrieval.search_candidates(
+            project_id,
+            "results metrics",
+            "hybrid",
+            document_id=document_id,
+            limit=4,
+        )
+    )
+
+    filters = [item.filter for item in query_call["prefetch"]]
+    assert query_call["limit"] == 4
+    assert all(
+        {field.key: field.match.value for field in filter_value.must}
+        == {"project_id": str(project_id), "document_id": str(document_id)}
+        for filter_value in filters
+    )

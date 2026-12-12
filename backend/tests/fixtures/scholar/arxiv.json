@@ -1,0 +1,3 @@
+{
+  "entry_xml": "<entry xmlns=\"http://www.w3.org/2005/Atom\" xmlns:arxiv=\"http://arxiv.org/schemas/atom\"><id>https://arxiv.org/abs/2601.01234v2</id><title>Retrieval augmented generation</title><summary>We study retrieval and generation.</summary><published>2026-01-03T00:00:00Z</published><author><name>Ada Researcher</name></author><link href=\"https://arxiv.org/pdf/2601.01234v2\" title=\"pdf\" type=\"application/pdf\"/><arxiv:doi>10.5555/arie.2026.2</arxiv:doi><arxiv:journal_ref>Journal of Research</arxiv:journal_ref></entry>"
+}

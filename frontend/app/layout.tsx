@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter";
+import AppShell from "./components/app-shell";
 import "./globals.css";
+import { ProjectProvider } from "./project-context";
 
 export const metadata: Metadata = {
-  title: "ARIE",
-  description: "Local research assistant foundation",
+  title: "ARIE | Research Intelligence Engine",
+  description: "Evidence-grounded research workspace",
 };
 
 export default function RootLayout({
@@ -13,7 +16,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ProjectProvider>
+          <AppShell>{children}</AppShell>
+        </ProjectProvider>
+      </body>
     </html>
   );
 }

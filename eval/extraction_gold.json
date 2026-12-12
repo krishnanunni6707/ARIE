@@ -1,0 +1,53 @@
+{
+  "paper": "synthetic_test_paper.txt",
+  "fields": {
+    "objective": "keep accuracy close to a large model while staying fast on a phone",
+    "method": "depthwise separable convolutions with a Tri-Branch Gating Unit",
+    "datasets": [
+      "FieldLeaf-6"
+    ],
+    "metrics": [
+      "accuracy",
+      "macro F1",
+      "parameters",
+      "latency"
+    ],
+    "results": [
+      {
+        "model": "TriGate-Lite",
+        "dataset": "FieldLeaf-6",
+        "metric": "accuracy",
+        "value": "94.3"
+      },
+      {
+        "model": "TriGate-Lite",
+        "dataset": "FieldLeaf-6",
+        "metric": "macro F1",
+        "value": "93.8"
+      },
+      {
+        "model": "TriGate-Lite",
+        "dataset": "FieldLeaf-6",
+        "metric": "parameters",
+        "value": "1.1"
+      },
+      {
+        "model": "TriGate-Lite",
+        "dataset": "FieldLeaf-6",
+        "metric": "latency",
+        "value": "38"
+      }
+    ],
+    "limitations": [
+      "FieldLeaf-6 was collected in one region during one growing season",
+      "the dataset is balanced, while real disease frequencies are not",
+      "the model assigns one label per image and cannot handle leaves with two diseases",
+      "we did not measure battery consumption"
+    ],
+    "future_work": [
+      "collect images across more seasons and regions",
+      "add multi-label prediction for co-occurring diseases",
+      "test 8-bit quantisation to reduce latency further"
+    ]
+  }
+}

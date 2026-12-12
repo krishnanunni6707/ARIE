@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     upload_dir: Path = Path("/data/uploads")
     hf_home: Path = Path("/data/hfcache")
     rerank_score_threshold: float = 0.0
+    openalex_api_key: SecretStr | None = None
+    openalex_mailto: str | None = None
+    scholar_rerank_enabled: bool = True
 
     @property
     def database_url(self) -> URL:

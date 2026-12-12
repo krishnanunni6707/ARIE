@@ -3,7 +3,9 @@
 ARIE is a local research assistant foundation. It includes service health
 checks, an Ollama-backed chat endpoint, project-based document ingestion, and
 project-scoped hybrid retrieval with cited answers. Agents and query rewriting
-are not included.
+are not included. The workspace also provides project-scoped research chat,
+autosaved paper drafts with DOCX/PDF export, evidence-backed paper comparisons,
+and a manual research planner.
 
 ## Requirements
 
@@ -35,7 +37,11 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to create/select a project,
-upload and inspect documents, ask cited questions, and view service health.
+upload and inspect documents, view evidence-backed paper extractions, compare
+papers, discover and save scholarly papers, add open-access PDFs to Documents,
+ask cited questions, write and export a paper draft, compare extracted evidence,
+plan research tasks, and view service health. Paper drafts and manual plans are
+stored per project; automated agent workflows are not available yet.
 The API is at
 [http://localhost:8000](http://localhost:8000), with health status at
 [http://localhost:8000/health](http://localhost:8000/health). Uploads and the
@@ -91,10 +97,26 @@ the `manual_correct` column, summarize reviewed accuracy with:
 docker compose exec -T backend python /eval/summarize_manual.py /eval/results/<timestamp>/details.csv
 ```
 
+## Paper extraction evaluation
+
+After extracting the synthetic evaluation paper, compare it with the
+hand-written extraction gold using its document ID:
+
+```powershell
+docker compose exec -T backend python /eval/run_extraction_eval.py --document-id <document-uuid>
+```
+
+The report includes exact and partial matches by field plus the proportion of
+candidate values rejected by evidence validation.
+
 ## Configuration
 
 `docker-compose.yml` reads the PostgreSQL settings from `.env`.
 `frontend/.env.local` sets `NEXT_PUBLIC_API_URL` for the native Next.js app.
 The backend reads its service configuration from environment variables.
 `RERANK_SCORE_THRESHOLD` sets the minimum cross-encoder score accepted for an
-answer; the default is `0.0`.
+answer; the default is `0.0`. Set `OPENALEX_API_KEY` to enable OpenAlex search
+and optionally set `OPENALEX_MAILTO` for its polite-pool identification.
+Semantic Scholar and arXiv remain available without that key.
+`SCHOLAR_RERANK_ENABLED` controls local CPU BGE search reranking and defaults
+to `true`.
