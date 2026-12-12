@@ -1,0 +1,22 @@
+{
+  "project_id": "acaaf682-e5a8-492f-b010-23689e4c7b93",
+  "modes": [
+    "dense",
+    "hybrid",
+    "hybrid_rerank"
+  ],
+  "no_llm": true,
+  "models": {
+    "dense": "BAAI/bge-small-en-v1.5",
+    "sparse": "Qdrant/bm25",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "llm": "qwen3.5:2b"
+  },
+  "chunk_size": 380,
+  "chunk_overlap": 60,
+  "retrieval_top_k": 20,
+  "rerank_top_k": 5,
+  "rerank_score_threshold": 0.0,
+  "git_commit": null,
+  "generated_at": "2026-12-11T15:57:56.166945+00:00"
+}
